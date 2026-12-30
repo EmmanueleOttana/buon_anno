@@ -8,7 +8,7 @@
 <title>Buon 2027</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a1122'/%3E%3Cpath d='M16 5v7M16 20v7M5 16h7M20 16h7M8 8l5 5M19 19l5 5M24 8l-5 5M13 19l-5 5' stroke='%23ff6f4e' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta property="og:title" content="C'è qualcosa in cielo per te ✨">
-<meta property="og:description" content="Da Emmanuele Ottanà">
+<meta property="og:description" content="Da Emmanuele Ottanà, il tuo sviluppatore">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://emmanueleottana.github.io/buon_anno/anteprima.jpg">
 <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
   @font-face { font-family: Cifre; src: url(font/RozhaOne.woff2) format("woff2"); }
   @font-face { font-family: Testo; src: url(font/AlegreyaSans.woff2) format("woff2"); }
 
-  :root { --notte: #08090f; --carta: #fff1df; --brace: #ff6f4e; --velo: #d9c3c4; --mare: 24%; }
+  :root { --notte: #08090f; --carta: #fff1df; --brace: #ff6f4e; --velo: #d9c3c4; --mare: 24%; --oro: #ffd76a; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; background: var(--notte); color: var(--carta); overflow: hidden;
     font-family: Testo, "Segoe UI", Roboto, sans-serif; }
@@ -28,14 +28,22 @@
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
 
   main { position: fixed; inset: 0; pointer-events: none; text-align: center; }
-  .cielo { position: absolute; inset: 0 0 var(--mare); padding: 4svh 24px 2svh;
+  .cielo { position: absolute; inset: 0 0 var(--mare); padding: max(46px, 6svh) 24px 2svh;
     display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .nascosto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
   /* il nome lo scrivono i fuochi, sul canvas, dentro questo spazio */
-  #spazio { width: min(100%, 900px); height: 21svh; flex: none; }
+  #spazio { width: min(100%, 900px); height: 21svh; flex: none; display: flex; align-items: center; justify-content: center; }
+  /* durante il conto alla rovescia, al posto del nome c'è la domanda */
+  #invitoOra { font: 400 max(28px, min(10.5vw, 6.5svh))/1.1 Insegna, "Brush Script MT", cursive; color: var(--oro);
+    text-shadow: 0 0 18px rgba(255,111,78,.75); text-wrap: balance; transition: opacity .5s; }
+  .mezzanotte #invitoOra { opacity: 0; }
 
-  .buon { font: 400 clamp(24px, 4.4svh, 40px)/1 Testo, sans-serif; opacity: 0; transition: opacity 1s .5s; }
+  .invito { position: absolute; inset: max(16px, env(safe-area-inset-top)) 24px auto; font-size: 17px; color: var(--carta);
+    opacity: 0; transition: opacity 1s; }
+  .augurio .invito { opacity: 1; }
+
+  .buon { font: 400 clamp(34px, 6.6svh, 62px)/1 Insegna, "Brush Script MT", cursive; color: var(--brace); margin-bottom: -.12em; opacity: 0; transition: opacity 1s .5s; }
   .anno { display: flex; font: 400 min(37vw, 27svh)/1 Cifre, Georgia, serif; }
   .rullo { height: 1em; overflow: hidden; }
   .rullo span { display: block; height: 1em; }
@@ -43,16 +51,18 @@
 
   .sotto { position: relative; width: 100%; height: 13svh; min-height: 84px; margin-top: 1svh; flex: none; }
   .sotto > * { position: absolute; inset: 0 0 auto; transition: opacity .8s; }
-  #attesa p { font-size: clamp(17px, 2.4svh, 22px); color: var(--velo); }
-  #ora { font-size: clamp(26px, 4.4svh, 40px); font-variant-numeric: tabular-nums; margin-top: 2px; }
+  #ora { font-size: clamp(34px, 6svh, 56px); line-height: 1.1; font-variant-numeric: tabular-nums; }
   #messaggio { max-width: 25em; margin: 0 auto; font-size: clamp(18px, 2.7svh, 24px); line-height: 1.35;
     text-wrap: balance; opacity: 0; }
 
   .riva { position: absolute; inset: calc(100% - var(--mare)) 0 0; padding: 0 24px max(14px, env(safe-area-inset-bottom));
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
     opacity: 0; transition: opacity 1s; }
-  .firma { font-size: clamp(18px, 2.6svh, 22px); }
-  .invito { font-size: 16px; color: var(--velo); }
+  /* stessa firma della pagina di Natale */
+  .firma { font: 400 clamp(17px, 4.8vw, 21px)/1.3 "SF Mono", "Cascadia Code", Consolas, "DejaVu Sans Mono", monospace; color: #dccdd8; }
+  .firma b, .firma span { display: block; }
+  .firma b { color: var(--oro); font-weight: 700; }
+  .firma span { font-size: .82em; margin-top: 2px; }
   button { font: inherit; font-size: 16px; color: var(--carta); background: rgba(8,9,15,.45); border: 1px solid rgba(255,241,223,.35);
     border-radius: 6px; min-height: 44px; padding: 0 18px; margin-top: 6px; cursor: pointer; }
   button:hover { border-color: var(--carta); }
@@ -65,7 +75,7 @@
   .augurio .riva button { pointer-events: auto; }
   body:not(.augurio) .riva { visibility: hidden; }
 
-  @media (max-height: 480px) { :root { --mare: 27%; } .invito { display: none; }
+  @media (max-height: 480px) { :root { --mare: 27%; } .invito { inset: 14px auto auto 24px; } .cielo { padding-top: 12px; }
     .riva { flex-direction: row; gap: 20px; } button { margin: 0; } .sotto { min-height: 56px; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -74,19 +84,19 @@
 <canvas id="scena" aria-hidden="true"></canvas>
 
 <main>
+  <p class="invito" id="invito">Tocca il cielo per accendere altri fuochi</p>
   <div class="cielo">
     <h1 class="nascosto" id="titolo">Buon 2027!</h1>
-    <div id="spazio"></div>
+    <div id="spazio"><p id="invitoOra" aria-hidden="true"></p></div>
     <div class="buon" aria-hidden="true">buon</div>
     <div class="anno" aria-hidden="true">202<div class="rullo"><span>6</span><span>7</span></div></div>
     <div class="sotto">
-      <div id="attesa" aria-hidden="true"><p id="invitoOra"></p><div id="ora">23:59:55</div></div>
+      <div id="attesa" aria-hidden="true"><div id="ora">23:59:55</div></div>
       <p id="messaggio"></p>
     </div>
   </div>
   <div class="riva">
-    <div class="firma">Emmanuele Ottanà</div>
-    <div class="invito" id="invito">Tocca il cielo per accendere altri fuochi</div>
+    <div class="firma"><b>Emmanuele Ottanà</b><span>il tuo sviluppatore</span></div>
     <button id="rivedi" type="button">Rivedi la mezzanotte</button>
   </div>
 </main>
@@ -95,7 +105,7 @@
 (function () {
   'use strict';
   /* ===== Testi: si cambiano qui ===== */
-  var MESSAGGIO = 'Che il 2027 porti tutte le cose belle che il 2026 ha lasciato in sospeso. Tanti auguri!';
+  var MESSAGGIO = 'Che nel 2027 ogni progetto prenda vita e vada ancora meglio di come era stato immaginato. Tanti auguri!';
   var ATTESA_CON_NOME = 'NOME, rifacciamo la mezzanotte?';
   var ATTESA_SENZA_NOME = 'Rifacciamo la mezzanotte?';
   var SCRITTA_SENZA_NOME = 'Auguri';
