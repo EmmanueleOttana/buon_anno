@@ -18,6 +18,7 @@
 <style>
   @font-face { font-family: Insegna; src: url(font/Yesteryear.woff2) format("woff2"); }
   @font-face { font-family: Cifre; src: url(font/RozhaOne.woff2) format("woff2"); }
+  @font-face { font-family: Festa; src: url(font/Limelight.woff2) format("woff2"); }
   @font-face { font-family: Testo; src: url(font/AlegreyaSans.woff2) format("woff2"); }
 
   :root { --notte: #08090f; --carta: #fff1df; --brace: #ff6f4e; --velo: #d9c3c4; --mare: 24%; --oro: #ffd76a; }
@@ -33,7 +34,7 @@
   .nascosto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
   /* il nome lo scrivono i fuochi, sul canvas, dentro questo spazio */
-  #spazio { width: min(100%, 900px); height: 21svh; flex: none; display: flex; align-items: center; justify-content: center; }
+  #spazio { width: min(100%, 900px); height: 20svh; flex: none; display: flex; align-items: center; justify-content: center; }
   /* durante il conto alla rovescia, al posto del nome c'è la domanda */
   #invitoOra { font: 400 max(28px, min(10.5vw, 6.5svh))/1.1 Insegna, "Brush Script MT", cursive; color: var(--oro);
     text-shadow: 0 0 18px rgba(255,111,78,.75); text-wrap: balance; transition: opacity .5s; }
@@ -43,8 +44,9 @@
     opacity: 0; transition: opacity 1s; }
   .augurio .invito { opacity: 1; }
 
-  .buon { font: 400 clamp(34px, 6.6svh, 62px)/1 Insegna, "Brush Script MT", cursive; color: var(--brace); margin-bottom: -.12em; opacity: 0; transition: opacity 1s .5s; }
-  .anno { display: flex; font: 400 min(37vw, 27svh)/1 Cifre, Georgia, serif; }
+  /* sopra l'anno e un po' più piccolo: è un'unica frase */
+  .buon { font: 400 min(21vw, 11svh)/.86 Festa, Cifre, Georgia, serif; letter-spacing: .04em; margin-right: -.04em; position: relative; top: .13em; opacity: 0; transition: opacity 1s .5s; }
+  .anno { display: flex; font: 400 min(37vw, 23svh)/1 Cifre, Georgia, serif; }
   .rullo { height: 1em; overflow: hidden; }
   .rullo span { display: block; height: 1em; }
   .rullo span + span { color: var(--brace); }
@@ -88,7 +90,7 @@
   <div class="cielo">
     <h1 class="nascosto" id="titolo">Buon 2027!</h1>
     <div id="spazio"><p id="invitoOra" aria-hidden="true"></p></div>
-    <div class="buon" aria-hidden="true">buon</div>
+    <div class="buon" aria-hidden="true">BUON</div>
     <div class="anno" aria-hidden="true">202<div class="rullo"><span>6</span><span>7</span></div></div>
     <div class="sotto">
       <div id="attesa" aria-hidden="true"><div id="ora">23:59:55</div></div>
