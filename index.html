@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#08090f">
+<title>Buon 2027</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a1122'/%3E%3Cpath d='M16 5v7M16 20v7M5 16h7M20 16h7M8 8l5 5M19 19l5 5M24 8l-5 5M13 19l-5 5' stroke='%23ff6f4e' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta property="og:title" content="C'è qualcosa in cielo per te ✨">
+<meta property="og:description" content="Da Emmanuele Ottanà">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://emmanueleottana.github.io/buon_anno/anteprima.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="preload" href="font/Yesteryear.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="font/RozhaOne.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: Insegna; src: url(font/Yesteryear.woff2) format("woff2"); }
+  @font-face { font-family: Cifre; src: url(font/RozhaOne.woff2) format("woff2"); }
+  @font-face { font-family: Testo; src: url(font/AlegreyaSans.woff2) format("woff2"); }
+
+  :root { --notte: #08090f; --carta: #fff1df; --brace: #ff6f4e; --velo: #d9c3c4; --mare: 24%; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--notte); color: var(--carta); overflow: hidden;
+    font-family: Testo, "Segoe UI", Roboto, sans-serif; }
+  body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+
+  main { position: fixed; inset: 0; pointer-events: none; text-align: center; }
+  .cielo { position: absolute; inset: 0 0 var(--mare); padding: 4svh 24px 2svh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .nascosto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  /* il nome lo scrivono i fuochi, sul canvas, dentro questo spazio */
+  #spazio { width: min(100%, 900px); height: 21svh; flex: none; }
+
+  .buon { font: 400 clamp(24px, 4.4svh, 40px)/1 Testo, sans-serif; opacity: 0; transition: opacity 1s .5s; }
+  .anno { display: flex; font: 400 min(37vw, 27svh)/1 Cifre, Georgia, serif; }
+  .rullo { height: 1em; overflow: hidden; }
+  .rullo span { display: block; height: 1em; }
+  .rullo span + span { color: var(--brace); }
+
+  .sotto { position: relative; width: 100%; height: 13svh; min-height: 84px; margin-top: 1svh; flex: none; }
+  .sotto > * { position: absolute; inset: 0 0 auto; transition: opacity .8s; }
+  #attesa p { font-size: clamp(17px, 2.4svh, 22px); color: var(--velo); }
+  #ora { font-size: clamp(26px, 4.4svh, 40px); font-variant-numeric: tabular-nums; margin-top: 2px; }
+  #messaggio { max-width: 25em; margin: 0 auto; font-size: clamp(18px, 2.7svh, 24px); line-height: 1.35;
+    text-wrap: balance; opacity: 0; }
+
+  .riva { position: absolute; inset: calc(100% - var(--mare)) 0 0; padding: 0 24px max(14px, env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    opacity: 0; transition: opacity 1s; }
+  .firma { font-size: clamp(18px, 2.6svh, 22px); }
+  .invito { font-size: 16px; color: var(--velo); }
+  button { font: inherit; font-size: 16px; color: var(--carta); background: rgba(8,9,15,.45); border: 1px solid rgba(255,241,223,.35);
+    border-radius: 6px; min-height: 44px; padding: 0 18px; margin-top: 6px; cursor: pointer; }
+  button:hover { border-color: var(--carta); }
+  button:focus-visible { outline: 2px solid var(--brace); outline-offset: 3px; }
+
+  .mezzanotte .buon { opacity: 1; }
+  .mezzanotte .rullo span { transform: translateY(-100%); transition: transform .75s cubic-bezier(.3,1.5,.5,1); }
+  .mezzanotte #attesa { opacity: 0; }
+  .augurio #messaggio, .augurio .riva { opacity: 1; }
+  .augurio .riva button { pointer-events: auto; }
+  body:not(.augurio) .riva { visibility: hidden; }
+
+  @media (max-height: 480px) { :root { --mare: 27%; } .invito { display: none; }
+    .riva { flex-direction: row; gap: 20px; } button { margin: 0; } .sotto { min-height: 56px; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="scena" aria-hidden="true"></canvas>
+
+<main>
+  <div class="cielo">
+    <h1 class="nascosto" id="titolo">Buon 2027!</h1>
+    <div id="spazio"></div>
+    <div class="buon" aria-hidden="true">buon</div>
+    <div class="anno" aria-hidden="true">202<div class="rullo"><span>6</span><span>7</span></div></div>
+    <div class="sotto">
+      <div id="attesa" aria-hidden="true"><p id="invitoOra"></p><div id="ora">23:59:55</div></div>
+      <p id="messaggio"></p>
+    </div>
+  </div>
+  <div class="riva">
+    <div class="firma">Emmanuele Ottanà</div>
+    <div class="invito" id="invito">Tocca il cielo per accendere altri fuochi</div>
+    <button id="rivedi" type="button">Rivedi la mezzanotte</button>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  /* ===== Testi: si cambiano qui ===== */
+  var MESSAGGIO = 'Che il 2027 porti tutte le cose belle che il 2026 ha lasciato in sospeso. Tanti auguri!';
+  var ATTESA_CON_NOME = 'NOME, rifacciamo la mezzanotte?';
+  var ATTESA_SENZA_NOME = 'Rifacciamo la mezzanotte?';
+  var SCRITTA_SENZA_NOME = 'Auguri';
+  /* ================================== */
+
+  var COLORI = ['#ff6f4e', '#ffd9a0', '#7fe3d0', '#ff94b4', '#fff1df'];
+  var SECONDI = 5, MEZZANOTTE = SECONDI + 0.8;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var corpo = document.body;
+  var fermo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Nome dal link: ?nome=Luca */
+  var nome = (new URLSearchParams(location.search).get('nome') || '')
+    .replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30)
+    .replace(/(^|[\s'’-])(\S)/g, function (_, a, b) { return a + b.toUpperCase(); });
+  $('titolo').textContent = nome ? nome + ', buon 2027!' : 'Buon 2027!';
+  $('invitoOra').textContent = nome ? ATTESA_CON_NOME.replace('NOME', function () { return nome; }) : ATTESA_SENZA_NOME;
+  $('messaggio').textContent = MESSAGGIO;
+
+  var cv = $('scena'), cx = cv.getContext('2d');
+  var luci = document.createElement('canvas'), lx = luci.getContext('2d');   // solo ciò che brilla: si riflette nel mare
+  var sfondo = document.createElement('canvas'), sx = sfondo.getContext('2d');
+  var W, H, R, dpr, bersagli = [], scritta = null, stelle = [];
+  var t, razzi, scintille, lettere, bagliori, prossimo, partiti;
+
+  function caso(a, b) { return a + Math.random() * (b - a); }
+  function scegli(l) { return l[Math.floor(Math.random() * l.length)]; }
+
+  /* ---------- scena ferma: cielo, costa, stelle ---------- */
+  function misura() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    R = Math.round($('spazio').parentNode.getBoundingClientRect().bottom);   // linea dell'orizzonte
+    [[cv, cx, H], [luci, lx, R], [sfondo, sx, H]].forEach(function (c) {
+      c[0].width = Math.round(W * dpr); c[0].height = Math.round(c[2] * dpr);
+      c[1].setTransform(dpr, 0, 0, dpr, 0, 0);
+    });
+    disegnaSfondo();
+    componiNome();
+  }
+
+  function disegnaSfondo() {
+    var g = sx.createLinearGradient(0, 0, 0, R);
+    g.addColorStop(0, '#08090f'); g.addColorStop(.55, '#1a1122'); g.addColorStop(.85, '#41203a'); g.addColorStop(1, '#7a3540');
+    sx.fillStyle = g; sx.fillRect(0, 0, W, R);
+    g = sx.createLinearGradient(0, R, 0, H);
+    g.addColorStop(0, '#4b2437'); g.addColorStop(.3, '#1d1422'); g.addColorStop(1, '#08090f');
+    sx.fillStyle = g; sx.fillRect(0, R, W, H - R);
+
+    stelle = [];
+    for (var i = 0; i < W * R / 5200; i++) stelle.push([caso(0, W), caso(0, R * .7), caso(.4, 1.2), caso(0, 6.3)]);
+
+    /* costa lontana, con le case accese e il traliccio */
+    function monte(x) { return R - 9 - 13 * (1 + Math.sin(x / 83 + 1)) * (.6 + .4 * Math.sin(x / 211)) - 4 * Math.sin(x / 29); }
+    sx.fillStyle = '#120d18'; sx.beginPath(); sx.moveTo(0, R);
+    for (var x = 0; x <= W; x += 4) sx.lineTo(x, monte(x));
+    sx.lineTo(W, monte(W)); sx.lineTo(W, R); sx.fill();
+    for (i = 0; i < W / 5; i++) {
+      x = caso(0, W); var y = R - 2 - Math.pow(Math.random(), 2) * (R - monte(x) - 4);
+      sx.fillStyle = 'rgba(255,' + Math.round(caso(190, 230)) + ',150,' + caso(.35, .95).toFixed(2) + ')';
+      sx.fillRect(x, y, 1.4, 1.4);
+    }
+    var p = pilone();
+    sx.strokeStyle = '#120d18'; sx.lineWidth = 1.5; sx.beginPath();
+    sx.moveTo(p.x - p.h * .09, R); sx.lineTo(p.x - 1, R - p.h); sx.moveTo(p.x + p.h * .09, R); sx.lineTo(p.x + 1, R - p.h);
+    for (i = 0; i < 6; i++) {
+      var a = i / 6, b = (i + 1) / 6, la = p.h * .09 * (1 - a), lb = p.h * .09 * (1 - b);
+      sx.moveTo(p.x - la, R - p.h * a); sx.lineTo(p.x + lb, R - p.h * b);
+      sx.moveTo(p.x + la, R - p.h * a); sx.lineTo(p.x - lb, R - p.h * b);
+    }
+    sx.moveTo(p.x - p.h * .13, R - p.h * .93); sx.lineTo(p.x + p.h * .13, R - p.h * .93); sx.stroke();
+  }
+  function pilone() { return { x: W * (W < 600 ? .9 : .86), h: Math.min(R * .16, 110) }; }
+
+  /* ---------- il nome diventa punti di luce ---------- */
+  function componiNome() {
+    var s = $('spazio').getBoundingClientRect(), testo = nome || SCRITTA_SENZA_NOME;
+    var c = document.createElement('canvas'), k = c.getContext('2d', { willReadFrequently: true });
+    var font = function (px) { return px + 'px Insegna, "Brush Script MT", cursive'; };
+    var INTERLINEA = .92, bordo = 26;                    // il bordo lascia spazio all'alone
+    function ingombro(righe) {                          // misure vere delle lettere, a corpo 100
+      k.font = font(100); k.textAlign = 'center';
+      var m = righe.map(function (r) { return k.measureText(r); });
+      var su = Math.max.apply(null, m.map(function (q, i) { return q.actualBoundingBoxAscent - i * INTERLINEA * 100; }));
+      var giu = Math.max.apply(null, m.map(function (q, i) { return q.actualBoundingBoxDescent + i * INTERLINEA * 100; }));
+      var sx = Math.max.apply(null, m.map(function (q) { return q.actualBoundingBoxLeft; }));
+      var dx = Math.max.apply(null, m.map(function (q) { return q.actualBoundingBoxRight; }));
+      return { su: su, alto: su + giu, sx: sx, largo: sx + dx };
+    }
+    function corpoPer(righe) {
+      var g = ingombro(righe);
+      return Math.min(s.height * .92 / g.alto, (s.width - 8) / g.largo) * 100;
+    }
+    var righe = [testo], px = corpoPer(righe);
+    testo.split('').forEach(function (ch, i) {          // nomi doppi: su due righe se vengono più grandi
+      if (ch !== ' ') return;
+      var due = [testo.slice(0, i), testo.slice(i + 1)], q = corpoPer(due);
+      if (q > px) { px = q; righe = due; }
+    });
+
+    var g = ingombro(righe), w = s.width + bordo * 2, h = s.height + bordo * 2, x0 = s.left - bordo, y0 = s.top - bordo;
+    c.width = Math.ceil(w * dpr); c.height = Math.ceil(h * dpr);
+    k.setTransform(dpr, 0, 0, dpr, 0, 0);
+    k.font = font(px); k.textAlign = 'center'; k.fillStyle = '#fff';
+    var cxn = (w - g.largo * px / 100) / 2 + g.sx * px / 100, base = (h - g.alto * px / 100) / 2 + g.su * px / 100;
+    righe.forEach(function (r, i) { k.fillText(r, cxn, base + i * INTERLINEA * px); });
+    scritta = { c: c, x: x0, y: y0, w: w, h: h };
+
+    var dati = k.getImageData(0, 0, c.width, c.height).data, pieni = [];
+    for (var y = 0; y < c.height; y += 2) for (var x = 0; x < c.width; x += 2)
+      if (dati[(y * c.width + x) * 4 + 3] > 140) pieni.push([x0 + x / dpr, y0 + y / dpr]);
+    k.globalCompositeOperation = 'source-in'; k.fillStyle = '#ffcf8f'; k.fillRect(0, 0, w, h);
+    k.globalCompositeOperation = 'destination-over'; k.shadowColor = '#ff6f4e'; k.shadowBlur = 16 * dpr;
+    k.drawImage(c, 0, 0, w, h);
+    bersagli = [];
+    var quanti = Math.min(pieni.length, W < 600 ? 750 : 1300);
+    for (var i = 0; i < quanti; i++) bersagli.push(pieni[Math.floor((i + Math.random()) * pieni.length / quanti)]);
+    if (lettere) lettere.forEach(function (l, i) { var b = bersagli[i % bersagli.length]; if (b) { l.tx = b[0]; l.ty = b[1]; } });
+  }
+
+  /* ---------- fuochi ---------- */
+  function lancia(x, y, fai, forza) {
+    razzi.push({ x: x + caso(-30, 30), y: R, x0: 0, tx: x, ty: y, eta: 0, durata: .95, fai: fai, forza: forza || 1 });
+    var r = razzi[razzi.length - 1]; r.x0 = r.x;
+  }
+  function scoppio(x, y, forza) {
+    var c = scegli(COLORI), c2 = Math.random() < .4 ? scegli(COLORI) : c;
+    var n = Math.round((W < 600 ? 85 : 130) * forza), v = Math.min(W, 900) * caso(.42, .6) * forza;
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * 6.283, q = v * Math.sqrt(caso(.15, 1));
+      scintille.push({ x: x, y: y, vx: Math.cos(a) * q, vy: Math.sin(a) * q, vita: 0, max: caso(1.3, 2.4), c: i % 3 ? c : c2, r: caso(1.2, 2.3) });
+    }
+    bagliori.push({ x: x, y: y, c: c, vita: 0, forza: forza });
+    if (scintille.length > 1300) scintille.splice(0, scintille.length - 1300);
+  }
+  function scoppioNome(parte, parti) {
+    return function (x, y) {
+      var c = COLORI[[0, 2, 3][parte % 3]];
+      bagliori.push({ x: x, y: y, c: c, vita: 0, forza: 1.3 });
+      bersagli.forEach(function (b) {
+        var p = Math.min(parti - 1, Math.floor((b[0] - scritta.x) / scritta.w * parti));
+        if (p !== parte) return;
+        var a = Math.random() * 6.283, q = Math.min(W, 900) * .5 * Math.sqrt(Math.random());
+        lettere.push({ x: x, y: y, vx: Math.cos(a) * q, vy: Math.sin(a) * q, tx: b[0], ty: b[1], eta: 0,
+          via: caso(.5, .95), c: c, f: caso(0, 6.3), r: caso(.7, 1.5) });
+      });
+    };
+  }
+
+  function muovi(dt) {
+    razzi = razzi.filter(function (r) {
+      r.eta += dt; var u = Math.min(1, r.eta / r.durata), e = 1 - Math.pow(1 - u, 2.2);
+      r.px = r.x; r.py = r.y; r.x = r.x0 + (r.tx - r.x0) * e; r.y = R + (r.ty - R) * e;
+      if (u < 1) return true;
+      r.fai ? r.fai(r.x, r.y) : scoppio(r.x, r.y, r.forza); return false;
+    });
+    var attrito = Math.exp(-1.9 * dt);
+    scintille = scintille.filter(function (s) {
+      s.vita += dt; s.vx *= attrito; s.vy = s.vy * attrito + 62 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+      return s.vita < s.max && s.y < R;
+    });
+    lettere.forEach(function (l) {
+      l.eta += dt;
+      if (l.eta < l.via) { l.vx *= attrito; l.vy = l.vy * attrito + 40 * dt; l.x += l.vx * dt; l.y += l.vy * dt; }
+      else { var k = 1 - Math.exp(-dt * Math.min(9, 1.5 + (l.eta - l.via) * 7)); l.x += (l.tx - l.x) * k; l.y += (l.ty - l.y) * k; }
+    });
+    bagliori = bagliori.filter(function (b) { b.vita += dt; return b.vita < 1; });
+  }
+
+  /* ---------- disegno ---------- */
+  /* il nome: prima scintille, poi la scritta si accende sotto */
+  function accesa() { return lettere.length ? Math.max(0, Math.min(1, (lettere[0].eta - 1.5) / .9)) : 0; }
+  function disegnaNome(q, acceso) {
+    if (acceso) { q.globalAlpha = acceso; q.drawImage(scritta.c, scritta.x, scritta.y, scritta.w, scritta.h); }
+    lettere.forEach(function (l) {
+      var brilla = .5 + .5 * Math.sin(t * 3.2 + l.f), r = l.r;
+      q.globalAlpha = 1 - acceso * (1 - .6 * brilla * brilla); q.fillStyle = l.c;
+      q.fillRect(l.x - r / 2, l.y - r / 2, r, r);
+    });
+  }
+
+  function disegna() {
+    lx.clearRect(0, 0, W, R);
+    lx.globalCompositeOperation = 'lighter';
+    bagliori.forEach(function (b) {
+      var q = Math.min(W, 800) * .5 * b.forza, g = lx.createRadialGradient(b.x, b.y, 0, b.x, b.y, q);
+      g.addColorStop(0, b.c); g.addColorStop(1, 'transparent');
+      lx.globalAlpha = .34 * Math.pow(1 - b.vita, 2); lx.fillStyle = g; lx.fillRect(b.x - q, b.y - q, q * 2, q * 2);
+    });
+    lx.lineCap = 'round'; lx.strokeStyle = '#ffd9a0'; lx.lineWidth = 2;
+    razzi.forEach(function (r) {
+      if (r.px == null) return;
+      lx.globalAlpha = .9; lx.beginPath(); lx.moveTo(r.x, r.y); lx.lineTo(r.x - (r.x - r.px) * 4, Math.min(R, r.y - (r.y - r.py) * 4)); lx.stroke();
+    });
+    scintille.forEach(function (s) {
+      var u = s.vita / s.max;
+      lx.globalAlpha = Math.pow(1 - u, 1.3) * (u > .6 ? caso(.4, 1) : 1); lx.strokeStyle = s.c; lx.lineWidth = s.r;
+      lx.beginPath(); lx.moveTo(s.x, s.y); lx.lineTo(s.x - s.vx * .11, s.y - s.vy * .11); lx.stroke();
+    });
+    if (lettere.length && !accesa()) disegnaNome(lx, 0);
+    lx.globalAlpha = 1; lx.globalCompositeOperation = 'source-over';
+
+    cx.drawImage(sfondo, 0, 0, W, H);
+    cx.fillStyle = '#fff1df';
+    stelle.forEach(function (s) { cx.globalAlpha = .35 + .3 * Math.sin(t * 1.3 + s[3]); cx.fillRect(s[0], s[1], s[2], s[2]); });
+    var p = pilone(); cx.fillStyle = '#ff6f4e'; cx.globalAlpha = .5 + .5 * Math.sin(t * 2.4);
+    cx.beginPath(); cx.arc(p.x, R - p.h - 2, 1.8, 0, 6.3); cx.fill();
+    cx.globalAlpha = 1; cx.globalCompositeOperation = 'lighter';
+    cx.drawImage(luci, 0, 0, W, R);
+
+    if (accesa()) disegnaNome(cx, accesa());
+
+    /* riflesso: il cielo capovolto, a strisce che ondeggiano */
+    var mare = H - R, passo = 3, scala = R / mare;
+    for (var y = 0; y < mare; y += passo) {
+      var u = y / mare, onda = Math.sin(y * .55 / (1 + u * 2) + t * 2.1) * (1.5 + u * 9);
+      var sy = Math.max(0, R - (y + passo) * scala);
+      cx.globalAlpha = .5 * (1 - u * .75);
+      cx.drawImage(luci, 0, sy * dpr, luci.width, Math.max(1, passo * scala * dpr), onda, R + y, W, passo);
+    }
+    cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
+  }
+
+  /* ---------- regia ---------- */
+  function azzera() {
+    t = 0; razzi = []; scintille = []; lettere = []; bagliori = []; prossimo = 0; partiti = false;
+    corpo.classList.remove('mezzanotte', 'augurio'); $('ora').textContent = '23:59:55';
+  }
+  function regia() {
+    if (!partiti) {
+      var s = Math.max(0, Math.min(SECONDI, Math.floor(t - .8)));
+      var scritto = s >= SECONDI ? '00:00:00' : '23:59:' + (60 - SECONDI + s);
+      if ($('ora').textContent !== scritto) $('ora').textContent = scritto;
+      if (t < MEZZANOTTE) return;
+      partiti = true; corpo.classList.add('mezzanotte');
+      var parti = W < 600 ? 2 : 3;
+      for (var i = 0; i < parti; i++) lancia(scritta.x + scritta.w * (i + .5) / parti, scritta.y + scritta.h * .5, scoppioNome(i, parti));
+      lancia(W * .12, R * .5); lancia(W * .88, R * .42);
+      prossimo = t + 1.6;
+    }
+    if (t > MEZZANOTTE + 2.6) corpo.classList.add('augurio');
+    if (t > prossimo) {
+      var festa = t < MEZZANOTTE + 6;
+      var lato = Math.random() < .5 ? caso(.04, .24) : caso(.76, .96);
+      lancia(W * lato, R * caso(.12, .62), null, festa ? .95 : .7);
+      prossimo = t + (festa ? caso(.35, .7) : caso(1.8, 3.4));
+    }
+  }
+
+  var ultimo = 0;
+  function giro(ora) {
+    var dt = Math.min(.04, (ora - ultimo) / 1000 || 0); ultimo = ora;
+    t += dt; regia(); muovi(dt); disegna();
+    requestAnimationFrame(giro);
+  }
+
+  function quadroFermo() {       // per chi ha disattivato le animazioni
+    azzera(); t = 1; partiti = true; corpo.classList.add('mezzanotte', 'augurio');
+    lettere = bersagli.map(function (b) { return { x: b[0], y: b[1], tx: b[0], ty: b[1], eta: 9, c: scegli(COLORI), f: caso(0, 6), r: 1 }; });
+    scoppio(W * .14, R * .3, .9); scoppio(W * .86, R * .45, .9);
+    for (var i = 0; i < 14; i++) muovi(.04);
+    disegna();
+  }
+
+  addEventListener('pointerdown', function (e) {
+    if (fermo || !partiti || e.target.id === 'rivedi') return;
+    lancia(e.clientX, Math.min(e.clientY, R * .8), null, 1.1);
+  });
+  $('rivedi').addEventListener('click', function () { if (!fermo) azzera(); });
+  addEventListener('resize', function () { misura(); if (fermo) quadroFermo(); });
+  if (fermo) { $('invito').hidden = true; $('rivedi').hidden = true; }
+
+  function avvia() {
+    azzera(); misura();
+    if (fermo) quadroFermo(); else requestAnimationFrame(function (o) { ultimo = o; giro(o); });
+  }
+  /* i caratteri devono esserci prima di disegnare il nome, ma senza aspettarli all'infinito */
+  Promise.race([
+    Promise.all([document.fonts.load('80px Insegna', nome || 'A'), document.fonts.load('80px Cifre', '2027')]),
+    new Promise(function (r) { setTimeout(r, 3000); })
+  ]).then(avvia, avvia);
+})();
+</script>
+</body>
+</html>
